@@ -59,3 +59,18 @@ Make a Google Sheet, add `shared/google-sheet-receiver.gs` as its Apps Script, d
 2. Check: contact in GHL (or row in the Sheet), PageView + Lead in Meta Events Manager > Test events,
    the Lead shows as both Browser and Server and is **deduplicated**.
 3. Remove `META_TEST_EVENT_CODE`.
+
+## 7. Mosongo and Andie (added 16 Dec 2026)
+
+| | Mosongo | Andie |
+|---|---|---|
+| Folder | `mosongo/` | `andie/` |
+| What it is | Static copy of his Kajabi page (same design), our form + tracking script (copied from the live Mayumi page) | Her Bolt.new quiz app copied as-is (built files), plus `shared/spa-tracking-snippet.js` in `index.html` |
+| Leads go to | `SHEET_WEBHOOK_URL` for now (he uses Kajabi; GHL only if he confirms) | Her own Supabase, unchanged. The snippet also posts each sign-up to `/api/optin` for CAPI (+ Sheet if set) |
+| `SOURCE_NAME` | `hidden-profit-scorecard` | `business-growth-quiz` |
+| Lead event fires | on form submit | when the quiz captures first name + email (its `notify-new-contact` "start" call) |
+
+Notes:
+- `shared/optin.js` now also accepts optional `full_name`, `phone`, `revenue` (Mosongo's form asks for them) and sends `ph`/`ln` hashes to CAPI. Additive only; the copies in `chad/` and `mayumi/` were not changed. If your deployed functions have newer code (e.g. Turnstile), merge these fields into that.
+- Mosongo's success message links to `/hidden-profit-scorecard.pdf`. Add his PDF (Desk ticket #1184137 attachment) to `mosongo/public/` before going live.
+- Andie's app is SPA-routed (`/privacy-policy`, `/terms-of-use`); Pages serves `index.html` for those automatically.

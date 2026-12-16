@@ -19,7 +19,11 @@ export async function onRequestPost({ request, env }) {
   try { d = await request.json(); } catch { return json({ ok: false, error: "bad_request" }, 400); }
 
   const email = String(d.email || "").trim().toLowerCase();
-  const firstName = String(d.first_name || "").trim().slice(0, 80);
+  const fullName = String(d.full_name || "").trim().slice(0, 120);
+  const firstName = String(d.first_name || fullName.split(/\s+/)[0] || "").trim().slice(0, 80);
+  const lastName = String(d.last_name || (fullName.includes(" ") ? fullName.slice(fullName.indexOf(" ") + 1) : "")).trim().slice(0, 80);
+  const phone = String(d.phone || "").trim().slice(0, 40);
+  const revenue = String(d.revenue || "").trim().slice(0, 80);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !firstName) {
     return json({ ok: false, error: "invalid" }, 400);
   }
@@ -33,7 +37,10 @@ export async function onRequestPost({ request, env }) {
 
   const lead = {
     first_name: firstName,
+    last_name: lastName,
     email,
+    phone,
+    revenue,
     source: env.SOURCE_NAME || "partner-with-sai",
     page_url: pageUrl,
     utm_source: utm.utm_source || "", utm_medium: utm.utm_medium || "",
@@ -50,6 +57,8 @@ export async function onRequestPost({ request, env }) {
 
   if (env.META_PIXEL_ID && env.META_CAPI_TOKEN) {
     const user_data = { em: [await sha256(email)], fn: [await sha256(firstName)], client_ip_address: ip, client_user_agent: ua };
+    if (lastName) user_data.ln = [await sha256(lastName)];
+    if (phone.replace(/\D/g, "")) user_data.ph = [await sha256(phone.replace(/\D/g, ""))];
     if (d.fbp) user_data.fbp = String(d.fbp);
     if (d.fbc) user_data.fbc = String(d.fbc);
     const payload = { data: [{ event_name: "Lead", event_time: Math.floor(Date.now() / 1000), event_id: eventId,

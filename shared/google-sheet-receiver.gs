@@ -6,7 +6,7 @@
  *  3. Copy the Web app URL into the Cloudflare project's SHEET_WEBHOOK_URL variable.
  *  4. Share the sheet with the partner. They connect their own automation (Zapier, Make, their CRM) to new rows.
  */
-const COLUMNS = ['submitted_at', 'first_name', 'email', 'source', 'page_url',
+const COLUMNS = ['submitted_at', 'first_name', 'last_name', 'email', 'phone', 'revenue', 'source', 'page_url',
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid'];
 
 function doPost(e) {
